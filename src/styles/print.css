@@ -1,0 +1,886 @@
+
+/* ==================================================
+   AKSARA - PRINT STYLESHEET
+   SMKS AL KIROM SEPUTIH MATARAM
+
+   Mendukung:
+   1. Rekapitulasi Absensi Harian
+   2. Laporan Absensi Harian
+   3. Laporan Absensi Mata Pelajaran
+   4. QR Code Kepala Sekolah
+
+   Format Kertas: A4 Portrait
+================================================== */
+
+
+/* ==================================================
+   1. SEMBUNYIKAN DOKUMEN SAAT TAMPILAN NORMAL
+================================================== */
+
+@media screen {
+  .print-document {
+    display: none !important;
+  }
+}
+
+
+/* ==================================================
+   2. PENGATURAN CETAK
+================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+
+  /* ================================================
+     RESET DASAR
+  ================================================ */
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    background: #ffffff !important;
+    color: #000000 !important;
+
+    font-family: Verdana, Helvetica, sans-serif !important;
+    font-size: 10px !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+
+  /* ================================================
+     SEMBUNYIKAN SIDEBAR DAN NAVBAR
+  ================================================ */
+
+  #root aside,
+  #root header.sticky,
+  #root button[aria-label="Tutup menu navigasi"] {
+    display: none !important;
+  }
+
+  /* Sidebar desktop */
+
+  #root .ml-64,
+  #root .lg\:ml-64 {
+    margin-left: 0 !important;
+  }
+
+  /* Elemen khusus mobile */
+
+  #root .xl\:hidden {
+    display: none !important;
+  }
+
+
+  /* ================================================
+     ATUR AREA KONTEN
+  ================================================ */
+
+  #root main {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  #root main > div {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+  }
+
+
+  /* ================================================
+     SEMBUNYIKAN ELEMEN DASHBOARD
+  ================================================ */
+
+  .print-hidden,
+  .print\:hidden {
+    display: none !important;
+  }
+
+
+  /* ================================================
+     HALAMAN REKAP DAN LAPORAN
+  ================================================ */
+
+  .recap-print-root,
+  .laporan-print-root {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    background: #ffffff !important;
+  }
+
+
+  /* ================================================
+     SEMBUNYIKAN TAMPILAN NORMAL
+     SISAKAN DOKUMEN CETAK
+  ================================================ */
+
+  .recap-print-root > :not(.print-document),
+  .laporan-print-root > :not(.print-document) {
+    display: none !important;
+  }
+
+
+  /* ================================================
+     TAMPILKAN DOKUMEN CETAK
+  ================================================ */
+
+  .recap-print-root > .print-document,
+  .laporan-print-root > .print-document {
+    display: block !important;
+
+    width: 100% !important;
+    max-width: 100% !important;
+
+    height: auto !important;
+    min-height: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    background: #ffffff !important;
+    color: #000000 !important;
+
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+
+  /* ================================================
+     KOP SEKOLAH
+  ================================================ */
+
+  .print-letterhead {
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    width: 100% !important;
+
+    gap: 9px;
+
+    padding-bottom: 9px;
+    margin-bottom: 12px;
+
+    border-bottom: 3px double #000000;
+
+    background: #ffffff !important;
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+
+  /* LOGO SEKOLAH DAN YAYASAN */
+
+  .print-school-logo {
+    display: block !important;
+
+    width: 58px !important;
+    height: 58px !important;
+
+    min-width: 58px;
+    max-width: 58px;
+
+    object-fit: contain;
+
+    flex-shrink: 0;
+  }
+
+
+  /* INFORMASI SEKOLAH */
+
+  .print-school-heading {
+    flex: 1;
+
+    min-width: 0;
+
+    text-align: center;
+
+    color: #000000 !important;
+  }
+
+
+  /* NAMA YAYASAN */
+
+  .print-school-heading h3,
+  .print-school-heading h2 {
+    margin: 0 0 3px !important;
+
+    font-size: 10px !important;
+    font-weight: 700 !important;
+
+    line-height: 1.3 !important;
+
+    color: #000000 !important;
+
+    text-transform: uppercase;
+  }
+
+
+  /* NAMA SEKOLAH */
+
+  .print-school-heading h1 {
+    margin: 0 0 4px !important;
+
+    font-size: 15px !important;
+    font-weight: 800 !important;
+
+    line-height: 1.25 !important;
+
+    color: #000000 !important;
+
+    text-transform: uppercase;
+  }
+
+
+  /* ALAMAT SEKOLAH */
+
+  .print-school-heading p {
+    margin: 2px 0 !important;
+
+    font-size: 8px !important;
+    font-weight: 400 !important;
+
+    line-height: 1.4 !important;
+
+    color: #000000 !important;
+  }
+
+
+  /* ================================================
+     JUDUL LAPORAN
+  ================================================ */
+
+  .print-report-title {
+    width: 100%;
+
+    margin: 15px 0 14px !important;
+
+    text-align: center;
+
+    background: #ffffff !important;
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+
+  .print-report-title h3 {
+    margin: 0 0 5px !important;
+
+    font-size: 12px !important;
+    font-weight: 800 !important;
+
+    line-height: 1.4 !important;
+
+    text-decoration: underline;
+    text-transform: uppercase;
+
+    color: #000000 !important;
+  }
+
+
+  .print-report-title p {
+    margin: 3px 0 !important;
+
+    font-size: 9px !important;
+
+    line-height: 1.4 !important;
+
+    color: #000000 !important;
+  }
+
+
+  /* ================================================
+     SUBJUDUL LAPORAN
+  ================================================ */
+
+  .print-section-title {
+    display: block;
+
+    width: 100%;
+
+    margin-top: 15px !important;
+    margin-bottom: 7px !important;
+
+    font-size: 10px !important;
+    font-weight: 700 !important;
+
+    line-height: 1.4 !important;
+
+    color: #000000 !important;
+
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+
+  /* ================================================
+     TABEL CETAK DASAR
+  ================================================ */
+
+  .print-document table,
+  .print-document .print-table {
+    display: table !important;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    margin: 0 !important;
+
+    border-collapse: collapse !important;
+    border-spacing: 0 !important;
+
+    table-layout: fixed !important;
+
+    background: #ffffff !important;
+
+    font-size: 8px !important;
+  }
+
+
+  /* Header berulang pada halaman lanjutan */
+
+  .print-document thead {
+    display: table-header-group !important;
+  }
+
+  .print-document tbody {
+    display: table-row-group !important;
+  }
+
+
+  /* Jangan memotong satu baris */
+
+  .print-document tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+
+  /* Sel tabel */
+
+  .print-document th,
+  .print-document td {
+    border: 1px solid #000000 !important;
+
+    padding: 5px 3px !important;
+
+    font-size: inherit !important;
+
+    line-height: 1.35 !important;
+
+    text-align: center;
+    vertical-align: middle;
+
+    color: #000000 !important;
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+    white-space: normal;
+  }
+
+
+  /* Header tabel */
+
+  .print-document th {
+    background: #eaeef3 !important;
+
+    font-weight: 700 !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+
+  /* Nama siswa rata kiri */
+
+  .print-document .student-name {
+    text-align: left !important;
+  }
+
+
+  /* ================================================
+     REKAPITULASI HARIAN
+     TABEL 5 KOLOM
+  ================================================ */
+
+  .recap-print-root .print-table {
+    font-size: 9px !important;
+  }
+
+  .recap-print-root .print-table th,
+  .recap-print-root .print-table td {
+    padding: 6px 5px !important;
+  }
+
+
+  /* NO */
+
+  .recap-print-root .print-table th:nth-child(1),
+  .recap-print-root .print-table td:nth-child(1) {
+    width: 7%;
+  }
+
+
+  /* NIS */
+
+  .recap-print-root .print-table th:nth-child(2),
+  .recap-print-root .print-table td:nth-child(2) {
+    width: 18%;
+  }
+
+
+  /* NAMA SISWA */
+
+  .recap-print-root .print-table th:nth-child(3),
+  .recap-print-root .print-table td:nth-child(3) {
+    width: 36%;
+    text-align: left;
+  }
+
+
+  /* KELAS */
+
+  .recap-print-root .print-table th:nth-child(4),
+  .recap-print-root .print-table td:nth-child(4) {
+    width: 19%;
+  }
+
+
+  /* STATUS */
+
+  .recap-print-root .print-table th:nth-child(5),
+  .recap-print-root .print-table td:nth-child(5) {
+    width: 20%;
+  }
+
+
+  /* ================================================
+     LAPORAN ABSENSI
+     TABEL 11 KOLOM
+  ================================================ */
+
+  .laporan-print-root .print-table {
+    font-size: 7px !important;
+  }
+
+
+  .laporan-print-root .print-table th,
+  .laporan-print-root .print-table td {
+    padding: 4px 2px !important;
+
+    line-height: 1.3 !important;
+  }
+
+
+  /* NO */
+
+  .laporan-print-root .print-table th:nth-child(1),
+  .laporan-print-root .print-table td:nth-child(1) {
+    width: 5%;
+  }
+
+
+  /* Kolom kedua */
+
+  .laporan-print-root .print-table th:nth-child(2),
+  .laporan-print-root .print-table td:nth-child(2) {
+    width: 13%;
+  }
+
+
+  /* Kolom ketiga */
+
+  .laporan-print-root .print-table th:nth-child(3),
+  .laporan-print-root .print-table td:nth-child(3) {
+    width: 19%;
+  }
+
+
+  /* Kolom keempat */
+
+  .laporan-print-root .print-table th:nth-child(4),
+  .laporan-print-root .print-table td:nth-child(4) {
+    width: 12%;
+  }
+
+
+  /* Kolom H, T, I, S */
+
+  .laporan-print-root .print-table th:nth-child(5),
+  .laporan-print-root .print-table td:nth-child(5),
+  .laporan-print-root .print-table th:nth-child(6),
+  .laporan-print-root .print-table td:nth-child(6),
+  .laporan-print-root .print-table th:nth-child(7),
+  .laporan-print-root .print-table td:nth-child(7),
+  .laporan-print-root .print-table th:nth-child(8),
+  .laporan-print-root .print-table td:nth-child(8) {
+    width: 6%;
+  }
+
+
+  /* Kolom A / B */
+
+  .laporan-print-root .print-table th:nth-child(9),
+  .laporan-print-root .print-table td:nth-child(9) {
+    width: 6%;
+  }
+
+
+  /* Kolom total / catatan */
+
+  .laporan-print-root .print-table th:nth-child(10),
+  .laporan-print-root .print-table td:nth-child(10) {
+    width: 11%;
+  }
+
+
+  /* Kolom persentase */
+
+  .laporan-print-root .print-table th:nth-child(11),
+  .laporan-print-root .print-table td:nth-child(11) {
+    width: 10%;
+  }
+
+
+  /* ================================================
+     TABEL REKAP PER KELAS
+     Kolom: No, Kelas, Siswa, H, T, I,
+            S, A/B, Catatan, Belum, %
+  ================================================ */
+
+  .laporan-print-root .print-table:has(
+    th:nth-child(10):last-child ~ th
+  ) {
+    table-layout: fixed;
+  }
+
+
+  /* ================================================
+     RINGKASAN ABSENSI
+  ================================================ */
+
+  .print-summary {
+    display: flex !important;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    width: 100%;
+
+    gap: 8px;
+
+    margin-top: 12px !important;
+    padding-top: 8px;
+
+    border-top: 1px solid #000000;
+
+    font-size: 9px !important;
+
+    color: #000000 !important;
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+
+  .print-summary span {
+    font-size: 9px !important;
+    font-weight: 600 !important;
+
+    color: #000000 !important;
+  }
+
+
+  /* ================================================
+     KETERANGAN
+  ================================================ */
+
+  .print-legend {
+    margin-top: 12px !important;
+
+    font-size: 8px !important;
+    line-height: 1.5 !important;
+
+    color: #000000 !important;
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+
+  .print-legend strong {
+    font-weight: 700;
+  }
+
+
+  .print-legend p,
+  .print-legend div {
+    margin: 4px 0 !important;
+
+    font-size: 8px !important;
+    line-height: 1.5 !important;
+
+    color: #000000 !important;
+  }
+
+
+  /* ================================================
+     TANDA TANGAN KEPALA SEKOLAH
+  ================================================ */
+
+  .print-signature {
+    display: flex !important;
+
+    align-items: flex-start;
+    justify-content: flex-end !important;
+
+    width: 100% !important;
+
+    margin-top: 22px !important;
+    padding-bottom: 8px;
+
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+
+  .print-signature-box {
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    width: 225px !important;
+    max-width: 100%;
+
+    text-align: center;
+
+    font-size: 9px !important;
+    line-height: 1.4 !important;
+
+    color: #000000 !important;
+
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+
+  .print-signature-box p {
+    margin: 3px 0 !important;
+
+    font-size: 9px !important;
+    line-height: 1.4 !important;
+
+    color: #000000 !important;
+  }
+
+
+  /* Ruang tanda tangan manual
+     tetap tersedia untuk laporan lama */
+
+  .print-signature-space {
+    display: block;
+    height: 55px !important;
+    width: 100%;
+  }
+
+
+  /* ================================================
+     QR CODE KEPALA SEKOLAH
+  ================================================ */
+
+  .print-qr-signature {
+    display: flex !important;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+
+    margin: 9px 0 5px !important;
+
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+
+  .print-qr-signature svg {
+    display: block !important;
+
+    width: 95px !important;
+    height: 95px !important;
+
+    min-width: 95px;
+    min-height: 95px;
+
+    max-width: 95px;
+    max-height: 95px;
+
+    background: #ffffff !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+
+  /* Keterangan QR Code */
+
+  .print-qr-caption {
+    display: block;
+
+    max-width: 215px;
+
+    margin: 4px 0 8px !important;
+
+    font-size: 8px !important;
+    font-weight: 400 !important;
+
+    line-height: 1.35 !important;
+
+    text-align: center;
+
+    color: #333333 !important;
+  }
+
+
+  /* Nama kepala sekolah */
+
+  .print-signature-box strong {
+    font-weight: 700 !important;
+    color: #000000 !important;
+  }
+
+  .print-signature-box u {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+
+  /* ================================================
+     LATAR BELAKANG CETAK
+  ================================================ */
+
+  #root > div,
+  #root main,
+  .recap-print-root,
+  .laporan-print-root,
+  .print-document,
+  .print-document > div,
+  .print-document > section {
+    background-color: #ffffff !important;
+    background-image: none !important;
+
+    box-shadow: none !important;
+  }
+
+
+  /* ================================================
+     WARNA CETAK
+  ================================================ */
+
+  .print-document {
+    color: #000000 !important;
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+
+  /* ================================================
+     HINDARI PEMOTONGAN KONTEN PENTING
+  ================================================ */
+
+  .print-letterhead,
+  .print-report-title,
+  .print-summary,
+  .print-legend,
+  .print-signature {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+
+  /* ================================================
+     BAGI HALAMAN PADA TABEL PANJANG
+  ================================================ */
+
+  .print-document table {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .print-document tbody {
+    break-inside: auto;
+  }
+
+  .print-document thead {
+    display: table-header-group !important;
+  }
+
+  .print-document tfoot {
+    display: table-footer-group !important;
+  }
+
+  .print-document tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+}
+
+/* ================================================
+   AKHIR PRINT STYLESHEET AKSARA
+================================================ */
