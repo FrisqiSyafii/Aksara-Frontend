@@ -11,6 +11,8 @@ import {
 // ========================================
 
 import Layout from "./components/Layout";
+import SessionTimeout from "./components/SessionTimeout";
+import { isBrowserSessionActive } from "./utils/authSession";
 
 // ========================================
 // HALAMAN PUBLIK
@@ -18,6 +20,7 @@ import Layout from "./components/Layout";
 
 import LandingPage from "./pages/LandingPage";
 import Login from "./pages/Login";
+
 
 // ========================================
 // HALAMAN DASHBOARD
@@ -35,8 +38,9 @@ import EditProfil from "./pages/EditProfil";
 import PembagianTugas from "./pages/PembagianTugas";
 import JadwalPelajaran from "./pages/JadwalPelajaran";
 import ScanFace from "./pages/scanFace";
-import PengesahanLaporan from "./pages/PengesahanLaporan";
-import DokumenDisahkan from "./pages/DokumenDisahkan";
+import InformasiLaporan from "./pages/InformasiLaporan";
+import VerifikasiDokumen from "./pages/VerifikasiDokumen";
+import DataMataPelajaran from "./pages/DataMataPelajaran";
 
 // ========================================
 // ROLE
@@ -76,7 +80,11 @@ const isAuthenticated = () => {
   const token = localStorage.getItem("token");
   const currentUser = getCurrentUser();
 
-  return Boolean(token && currentUser);
+  return Boolean(
+    token &&
+    currentUser &&
+    isBrowserSessionActive()
+  );
 };
 
 // ========================================
@@ -88,7 +96,11 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/login" replace />;
   }
 
-  return children;
+  return (
+    <SessionTimeout>
+      {children}
+    </SessionTimeout>
+  );
 }
 
 // ========================================
@@ -99,10 +111,9 @@ function RoleProtectedRoute({
   children,
   allowedRoles,
 }) {
-  const token = localStorage.getItem("token");
   const currentUser = getCurrentUser();
 
-  if (!token || !currentUser) {
+  if (!isAuthenticated()) {
     return <Navigate to="/login" replace />;
   }
 
@@ -144,6 +155,15 @@ function App() {
           element={<LandingPage />}
         />
 
+        <Route
+          path="/informasi-laporan"
+          element={<InformasiLaporan />}
+        />
+        <Route
+          path="/verifikasi/:kode"
+          element={<VerifikasiDokumen />}
+        />
+
         {/* ====================================
             LOGIN
         ==================================== */}
@@ -154,19 +174,6 @@ function App() {
             <PublicLoginRoute>
               <Login />
             </PublicLoginRoute>
-          }
-        />
-
-        <Route
-          path="/dokumen-disahkan/:id"
-          element={
-            <ProtectedRoute>
-              <RoleProtectedRoute
-                allowedRoles={["admin", "kepala_sekolah"]}
-              >
-                <DokumenDisahkan />
-              </RoleProtectedRoute>
-            </ProtectedRoute>
           }
         />
 
@@ -208,18 +215,6 @@ function App() {
                 allowedRoles={ADMIN_GURU}
               >
                 <ScanFace />
-              </RoleProtectedRoute>
-            }
-          />
-
-          {/* Pengesahan Laporan */}
-          <Route
-            path="pengesahan-laporan"
-            element={
-              <RoleProtectedRoute
-                allowedRoles={["admin", "kepala_sekolah"]}
-              >
-                <PengesahanLaporan />
               </RoleProtectedRoute>
             }
           />
@@ -270,6 +265,14 @@ function App() {
                 <Absensi />
               </RoleProtectedRoute>
             }
+          />
+
+          {/* ====================================
+              Data Mata Pelajaran - ADMIN
+          ==================================== */}
+          <Route
+            path="/mata-pelajaran"
+            element={<DataMataPelajaran />}
           />
 
           {/* ====================================

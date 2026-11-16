@@ -40,11 +40,11 @@ function ScanFacePage() {
     } catch (error) {
       console.error("Camera error:", error);
 
-      Swal.fire({
-        icon: "error",
-        title: "Kamera gagal",
-        text: "Pastikan izin kamera aktif dan kamera tidak digunakan aplikasi lain.",
-      });
+      // Swal.fire({
+      //   icon: "error",
+      //   title: "Kamera gagal",
+      //   text: "Pastikan izin kamera aktif dan kamera tidak digunakan aplikasi lain.",
+      // });
     }
   };
 

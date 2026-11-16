@@ -14,3 +14,118 @@ body {
   margin: 0;
   font-family: Poppins, Helvetica, sans-serif;
 }
+
+
+/* ==========================================
+   AKSARA - PRINT JADWAL PELAJARAN
+========================================== */
+
+@media print {
+
+  /* Ukuran kertas */
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Sembunyikan seluruh tampilan aplikasi */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Tampilkan area jadwal */
+  #jadwal-print-area,
+  #jadwal-print-area * {
+    visibility: visible !important;
+  }
+
+  #jadwal-print-area {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+
+    width: 100% !important;
+    max-width: none !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: visible !important;
+
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Sembunyikan tombol dan komponen aksi */
+  #jadwal-print-area .no-print,
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Header cetak */
+  #jadwal-print-area .print\:block {
+    display: block !important;
+  }
+
+  /* Tampilan kartu jadwal */
+  #jadwal-print-area .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* Kartu tidak terpotong */
+  #jadwal-print-area .jadwal-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  /* Kelompok hari */
+  #jadwal-print-area .jadwal-day-group {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  /* Hilangkan efek hover */
+  #jadwal-print-area * {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Warna latar belakang */
+  #jadwal-print-area section {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  /* Header kelas tetap terlihat */
+  #jadwal-print-area section > button {
+    background: #eff6ff !important;
+    color: #1e3a8a !important;
+  }
+
+  /* Pastikan konten tidak terpotong */
+  #jadwal-print-area section,
+  #jadwal-print-area section > div {
+    overflow: visible !important;
+  }
+
+}

@@ -479,7 +479,7 @@ const Absensi = () => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari nama, NIS, QR Code, atau kelas..."
+                placeholder="Cari nama, NIS, atau kelas..."
                 className="w-full rounded-lg border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
             </div>
@@ -689,11 +689,6 @@ const Absensi = () => {
 
                       <p className="mt-4 text-sm font-semibold text-slate-700">
                         Belum Ada Data Absensi
-                      </p>
-
-                      <p className="mt-1 max-w-md text-xs leading-5 text-slate-400">
-                        Data absensi akan muncul setelah siswa melakukan scan QR
-                        Code atau admin menambahkan absensi manual.
                       </p>
                     </div>
                   </td>

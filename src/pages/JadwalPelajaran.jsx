@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
@@ -30,9 +31,11 @@ const DAYS = [
   { value: "kamis", label: "Kamis" },
   { value: "jumat", label: "Jumat" },
   { value: "sabtu", label: "Sabtu" },
+  { value: "minggu", label: "Minggu" },
 ];
 
 const emptyForm = {
+  class_id: "",
   teacher_subject_id: "",
   hari: "",
   jam_mulai: "",
@@ -93,7 +96,7 @@ export default function JadwalPelajaran() {
   const [form, setForm] = useState({ ...emptyForm });
 
   // ========================================
-  // LOAD DATA JADWAL
+  // LOAD DATA
   // ========================================
 
   const loadData = useCallback(async () => {
@@ -123,25 +126,50 @@ export default function JadwalPelajaran() {
   }, [loadData]);
 
   // ========================================
-  // DAFTAR KELAS UNTUK FILTER
+  // DAFTAR KELAS
   // ========================================
 
   const classOptions = useMemo(() => {
     const map = new Map();
 
-    schedules.forEach((item) => {
-      if (item.class_id != null) {
-        map.set(String(item.class_id), item.nama_kelas);
+    // Ambil kelas dari pembagian tugas
+    assignments.forEach((item) => {
+      if (item.class_id != null && item.nama_kelas) {
+        map.set(String(item.class_id), {
+          id: String(item.class_id),
+          nama: item.nama_kelas,
+        });
       }
     });
 
-    return Array.from(map, ([id, nama]) => ({
-      id,
-      nama,
-    })).sort((a, b) =>
-      String(a.nama).localeCompare(String(b.nama), "id-ID", { numeric: true })
+    // Jadikan data jadwal sebagai fallback
+    schedules.forEach((item) => {
+      if (item.class_id != null && item.nama_kelas) {
+        map.set(String(item.class_id), {
+          id: String(item.class_id),
+          nama: item.nama_kelas,
+        });
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) =>
+      String(a.nama).localeCompare(String(b.nama), "id-ID", {
+        numeric: true,
+      })
     );
-  }, [schedules]);
+  }, [assignments, schedules]);
+
+  // ========================================
+  // FILTER PEMBAGIAN TUGAS BERDASARKAN KELAS
+  // ========================================
+
+  const assignmentOptions = useMemo(() => {
+    if (!form.class_id) return [];
+
+    return assignments.filter(
+      (item) => String(item.class_id) === String(form.class_id)
+    );
+  }, [assignments, form.class_id]);
 
   // ========================================
   // FILTER JADWAL
@@ -154,16 +182,16 @@ export default function JadwalPelajaran() {
       const matchesSearch =
         !keyword ||
         [item.nama_guru, item.nama_mapel, item.nama_kelas].some((value) =>
-          String(value ?? "")
-            .toLowerCase()
-            .includes(keyword)
+          String(value ?? "").toLowerCase().includes(keyword)
         );
 
       const matchesDay =
-        filterDay === "semua" || String(item.hari).toLowerCase() === filterDay;
+        filterDay === "semua" ||
+        String(item.hari).toLowerCase() === filterDay;
 
       const matchesClass =
-        filterClass === "semua" || String(item.class_id) === filterClass;
+        filterClass === "semua" ||
+        String(item.class_id) === filterClass;
 
       return matchesSearch && matchesDay && matchesClass;
     });
@@ -175,6 +203,27 @@ export default function JadwalPelajaran() {
 
   const groupedSchedules = useMemo(() => {
     const groups = new Map();
+
+    const shouldIncludeEmptyClasses =
+      !search.trim() && filterDay === "semua";
+
+    // Tampilkan kelas walaupun belum mempunyai jadwal
+    if (shouldIncludeEmptyClasses) {
+      classOptions.forEach((item) => {
+        if (
+          filterClass !== "semua" &&
+          String(item.id) !== filterClass
+        ) {
+          return;
+        }
+
+        groups.set(String(item.id), {
+          class_id: item.id,
+          nama_kelas: item.nama,
+          days: [],
+        });
+      });
+    }
 
     filtered.forEach((item) => {
       const classKey = String(item.class_id);
@@ -190,7 +239,9 @@ export default function JadwalPelajaran() {
       const group = groups.get(classKey);
       const hari = String(item.hari).toLowerCase();
 
-      let dayGroup = group.days.find((day) => day.value === hari);
+      let dayGroup = group.days.find(
+        (day) => day.value === hari
+      );
 
       if (!dayGroup) {
         dayGroup = {
@@ -207,17 +258,23 @@ export default function JadwalPelajaran() {
 
     return Array.from(groups.values())
       .sort((a, b) =>
-        String(a.nama_kelas).localeCompare(String(b.nama_kelas), "id-ID", {
-          numeric: true,
-        })
+        String(a.nama_kelas).localeCompare(
+          String(b.nama_kelas),
+          "id-ID",
+          { numeric: true }
+        )
       )
       .map((group) => ({
         ...group,
         days: group.days
           .sort((a, b) => {
-            const indexA = DAYS.findIndex((day) => day.value === a.value);
+            const indexA = DAYS.findIndex(
+              (day) => day.value === a.value
+            );
 
-            const indexB = DAYS.findIndex((day) => day.value === b.value);
+            const indexB = DAYS.findIndex(
+              (day) => day.value === b.value
+            );
 
             return indexA - indexB;
           })
@@ -239,7 +296,13 @@ export default function JadwalPelajaran() {
             }),
           })),
       }));
-  }, [filtered]);
+  }, [
+    filtered,
+    classOptions,
+    search,
+    filterDay,
+    filterClass,
+  ]);
 
   // ========================================
   // STATISTIK
@@ -248,10 +311,12 @@ export default function JadwalPelajaran() {
   const summary = useMemo(
     () => ({
       total: schedules.length,
-
-      guru: new Set(schedules.map((item) => item.teacher_id)).size,
-
-      kelas: new Set(schedules.map((item) => item.class_id)).size,
+      guru: new Set(
+        schedules.map((item) => item.teacher_id)
+      ).size,
+      kelas: new Set(
+        schedules.map((item) => item.class_id)
+      ).size,
     }),
     [schedules]
   );
@@ -304,6 +369,17 @@ export default function JadwalPelajaran() {
     }));
   };
 
+  // Ketika kelas berubah, pilihan guru/mapel direset
+  const handleClassChange = (event) => {
+    const classId = event.target.value;
+
+    setForm((previous) => ({
+      ...previous,
+      class_id: classId,
+      teacher_subject_id: "",
+    }));
+  };
+
   // ========================================
   // TAMBAH JADWAL
   // ========================================
@@ -322,6 +398,7 @@ export default function JadwalPelajaran() {
     setEditingId(item.id);
 
     setForm({
+      class_id: String(item.class_id ?? ""),
       teacher_subject_id: String(item.teacher_subject_id),
       hari: item.hari,
       jam_mulai: formatTime(item.jam_mulai),
@@ -349,6 +426,7 @@ export default function JadwalPelajaran() {
     if (saving) return;
 
     if (
+      !form.class_id ||
       !form.teacher_subject_id ||
       !form.hari ||
       !form.jam_mulai ||
@@ -357,7 +435,26 @@ export default function JadwalPelajaran() {
       Swal.fire({
         icon: "warning",
         title: "Data Belum Lengkap",
-        text: "Semua kolom wajib diisi.",
+        text: "Kelas, pembagian tugas, hari, dan jam wajib diisi.",
+      });
+
+      return;
+    }
+
+    // Pastikan pembagian tugas sesuai dengan kelas
+    const selectedAssignment = assignments.find(
+      (item) =>
+        String(item.id) === String(form.teacher_subject_id)
+    );
+
+    if (
+      !selectedAssignment ||
+      String(selectedAssignment.class_id) !== String(form.class_id)
+    ) {
+      Swal.fire({
+        icon: "warning",
+        title: "Pembagian Tugas Tidak Sesuai",
+        text: "Pilih guru dan mata pelajaran sesuai kelas yang dipilih.",
       });
 
       return;
@@ -373,6 +470,7 @@ export default function JadwalPelajaran() {
       return;
     }
 
+    // class_id diperoleh backend melalui teacher_subject_id
     const payload = {
       teacher_subject_id: Number(form.teacher_subject_id),
       hari: form.hari,
@@ -386,9 +484,15 @@ export default function JadwalPelajaran() {
       setSaving(true);
 
       if (isEditing) {
-        await apiPut(`/class-schedules/${editingId}`, payload);
+        await apiPut(
+          `/class-schedules/${editingId}`,
+          payload
+        );
       } else {
-        await apiPost("/class-schedules", payload);
+        await apiPost(
+          "/class-schedules",
+          payload
+        );
       }
 
       setModalOpen(false);
@@ -462,9 +566,8 @@ export default function JadwalPelajaran() {
 
   return (
     <div className="space-y-6">
-      {/* ====================================
-          HEADER
-      ==================================== */}
+
+      {/* HEADER */}
 
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -487,9 +590,7 @@ export default function JadwalPelajaran() {
         </button>
       </div>
 
-      {/* ====================================
-          STATISTIK
-      ==================================== */}
+      {/* STATISTIK */}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
@@ -520,7 +621,9 @@ export default function JadwalPelajaran() {
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-500">{stat.label}</p>
+              <p className="text-sm font-medium text-slate-500">
+                {stat.label}
+              </p>
 
               <div className={`rounded-xl p-2.5 ${stat.bg} ${stat.color}`}>
                 <stat.Icon size={20} />
@@ -534,19 +637,17 @@ export default function JadwalPelajaran() {
         ))}
       </div>
 
-      {/* ====================================
-          FILTER
-      ==================================== */}
+      {/* FILTER */}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-4 flex items-center gap-2">
           <Search size={18} className="text-blue-600" />
-
-          <h2 className="font-semibold text-slate-800">Filter Jadwal</h2>
+          <h2 className="font-semibold text-slate-800">
+            Filter Jadwal
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {/* PENCARIAN */}
 
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -569,8 +670,6 @@ export default function JadwalPelajaran() {
             </div>
           </div>
 
-          {/* FILTER KELAS */}
-
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
               Pilih Kelas
@@ -590,8 +689,6 @@ export default function JadwalPelajaran() {
               ))}
             </select>
           </div>
-
-          {/* FILTER HARI */}
 
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -613,8 +710,6 @@ export default function JadwalPelajaran() {
             </select>
           </div>
 
-          {/* TOMBOL FILTER */}
-
           <div className="flex gap-2">
             <button
               type="button"
@@ -631,19 +726,20 @@ export default function JadwalPelajaran() {
               disabled={loading}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
-              <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+              <RefreshCw
+                size={17}
+                className={loading ? "animate-spin" : ""}
+              />
               Refresh
             </button>
           </div>
+
         </div>
       </div>
 
-      {/* ====================================
-          DAFTAR JADWAL PER KELAS
-      ==================================== */}
+      {/* DAFTAR JADWAL PER KELAS */}
 
       <div className="space-y-5">
-        {/* HEADER DAFTAR */}
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -682,19 +778,18 @@ export default function JadwalPelajaran() {
           </div>
         </div>
 
-        {/* LOADING */}
-
         {loading ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white py-16">
-            <RefreshCw size={30} className="animate-spin text-blue-600" />
+            <RefreshCw
+              size={30}
+              className="animate-spin text-blue-600"
+            />
 
             <p className="mt-3 text-sm text-slate-500">
               Memuat jadwal pelajaran...
             </p>
           </div>
         ) : groupedSchedules.length === 0 ? (
-          /* DATA KOSONG */
-
           <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 py-16 text-center">
             <CalendarDays size={44} className="text-slate-300" />
 
@@ -707,12 +802,11 @@ export default function JadwalPelajaran() {
             </p>
           </div>
         ) : (
-          /* GROUP PER KELAS */
-
           groupedSchedules.map((kelas) => {
             const classKey = String(kelas.class_id);
 
-            const isCollapsed = collapsedClasses[classKey] === true;
+            const isCollapsed =
+              collapsedClasses[classKey] === true;
 
             const totalSchedules = kelas.days.reduce(
               (total, day) => total + day.items.length,
@@ -724,6 +818,7 @@ export default function JadwalPelajaran() {
                 key={classKey}
                 className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
               >
+
                 {/* HEADER KELAS */}
 
                 <button
@@ -755,131 +850,160 @@ export default function JadwalPelajaran() {
                     </span>
 
                     {isCollapsed ? (
-                      <ChevronDown size={20} className="text-blue-700" />
+                      <ChevronDown
+                        size={20}
+                        className="text-blue-700"
+                      />
                     ) : (
-                      <ChevronUp size={20} className="text-blue-700" />
+                      <ChevronUp
+                        size={20}
+                        className="text-blue-700"
+                      />
                     )}
                   </div>
                 </button>
 
-                {/* ISI JADWAL KELAS */}
-
                 {!isCollapsed && (
                   <div className="space-y-6 p-4 md:p-5">
-                    {kelas.days.map((day) => (
-                      <div key={day.value}>
-                        {/* HEADER HARI */}
 
-                        <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
-                          <div className="flex items-center gap-2">
-                            <CalendarDays size={18} className="text-blue-600" />
+                    {kelas.days.length === 0 ? (
+                      <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center">
+                        <CalendarDays
+                          size={30}
+                          className="mx-auto text-slate-300"
+                        />
 
-                            <h4 className="font-bold text-slate-800">
-                              {day.label}
-                            </h4>
+                        <p className="mt-3 text-sm font-semibold text-slate-600">
+                          Belum ada jadwal untuk kelas ini.
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-500">
+                          Gunakan tombol Tambah Jadwal untuk membuat jadwal
+                          pelajaran.
+                        </p>
+                      </div>
+                    ) : (
+                      kelas.days.map((day) => (
+                        <div key={day.value}>
+
+                          {/* HEADER HARI */}
+
+                          <div className="mb-3 flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                            <div className="flex items-center gap-2">
+                              <CalendarDays
+                                size={18}
+                                className="text-blue-600"
+                              />
+
+                              <h4 className="font-bold text-slate-800">
+                                {day.label}
+                              </h4>
+                            </div>
+
+                            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                              {day.items.length} Pelajaran
+                            </span>
                           </div>
 
-                          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                            {day.items.length} Pelajaran
-                          </span>
-                        </div>
+                          {/* KARTU JADWAL */}
 
-                        {/* KARTU JADWAL */}
+                          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
+                            {day.items.map((item) => (
+                              <div
+                                key={item.id}
+                                className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 hover:border-blue-200 hover:shadow-md"
+                              >
 
-                        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3">
-                          {day.items.map((item) => (
-                            <div
-                              key={item.id}
-                              className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-all duration-200 hover:border-blue-200 hover:shadow-md"
-                            >
-                              {/* JAM DAN AKSI */}
+                                {/* JAM DAN AKSI */}
 
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
-                                  <Clock3 size={15} />
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
+                                    <Clock3 size={15} />
 
-                                  <span>
-                                    {formatTime(item.jam_mulai)}
-                                    {" - "}
-                                    {formatTime(item.jam_selesai)}
-                                  </span>
+                                    <span>
+                                      {formatTime(item.jam_mulai)}
+                                      {" - "}
+                                      {formatTime(item.jam_selesai)}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex shrink-0 items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => openEdit(item)}
+                                      title="Edit Jadwal"
+                                      aria-label={`Edit ${item.nama_mapel}`}
+                                      className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
+                                    >
+                                      <Pencil size={16} />
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      onClick={() => deleteData(item)}
+                                      title="Hapus Jadwal"
+                                      aria-label={`Hapus ${item.nama_mapel}`}
+                                      className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                                    >
+                                      <Trash2 size={16} />
+                                    </button>
+                                  </div>
                                 </div>
 
-                                <div className="flex shrink-0 items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => openEdit(item)}
-                                    title="Edit Jadwal"
-                                    aria-label={`Edit ${item.nama_mapel}`}
-                                    className="rounded-lg p-2 text-blue-600 hover:bg-blue-50"
-                                  >
-                                    <Pencil size={16} />
-                                  </button>
+                                {/* MATA PELAJARAN */}
 
-                                  <button
-                                    type="button"
-                                    onClick={() => deleteData(item)}
-                                    title="Hapus Jadwal"
-                                    aria-label={`Hapus ${item.nama_mapel}`}
-                                    className="rounded-lg p-2 text-red-500 hover:bg-red-50"
-                                  >
-                                    <Trash2 size={16} />
-                                  </button>
-                                </div>
-                              </div>
-
-                              {/* MATA PELAJARAN */}
-
-                              <div className="mt-4 flex-1">
-                                <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
-                                  Mata Pelajaran
-                                </p>
-
-                                <div className="flex items-start gap-2">
-                                  <BookOpen
-                                    size={19}
-                                    className="mt-0.5 shrink-0 text-blue-600"
-                                  />
-
-                                  <h5 className="text-base font-bold leading-snug text-slate-800">
-                                    {item.nama_mapel || "-"}
-                                  </h5>
-                                </div>
-                              </div>
-
-                              {/* GURU */}
-
-                              <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-                                  <UserRound size={19} />
-                                </div>
-
-                                <div className="min-w-0">
-                                  <p className="text-xs text-slate-400">
-                                    Guru Pengampu
+                                <div className="mt-4 flex-1">
+                                  <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
+                                    Mata Pelajaran
                                   </p>
 
-                                  <p className="break-words text-sm font-semibold text-slate-700">
-                                    {item.nama_guru || "-"}
-                                  </p>
+                                  <div className="flex items-start gap-2">
+                                    <BookOpen
+                                      size={19}
+                                      className="mt-0.5 shrink-0 text-blue-600"
+                                    />
+
+                                    <h5 className="text-base font-bold leading-snug text-slate-800">
+                                      {item.nama_mapel || "-"}
+                                    </h5>
+                                  </div>
                                 </div>
+
+                                {/* GURU */}
+
+                                <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                    <UserRound size={19} />
+                                  </div>
+
+                                  <div className="min-w-0">
+                                    <p className="text-xs text-slate-400">
+                                      Guru Pengampu
+                                    </p>
+
+                                    <p className="break-words text-sm font-semibold text-slate-700">
+                                      {item.nama_guru || "-"}
+                                    </p>
+                                  </div>
+                                </div>
+
                               </div>
-                            </div>
-                          ))}
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))
+                    )}
+
                   </div>
                 )}
               </section>
             );
           })
         )}
+
       </div>
 
-      {/* ====================================
-          MODAL TAMBAH / EDIT
-      ==================================== */}
+      {/* MODAL TAMBAH / EDIT */}
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -889,6 +1013,7 @@ export default function JadwalPelajaran() {
             aria-labelledby="schedule-modal-title"
             className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
           >
+
             {/* HEADER MODAL */}
 
             <div className="mb-5 flex items-center justify-between">
@@ -921,29 +1046,71 @@ export default function JadwalPelajaran() {
             {/* FORM */}
 
             <form onSubmit={saveData} className="space-y-4">
-              {/* PEMBAGIAN TUGAS */}
+
+              {/* PILIH KELAS */}
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-slate-700">
-                  Pembagian Tugas
+                  Kelas
                 </label>
 
                 <select
                   required
+                  value={form.class_id}
+                  onChange={handleClassChange}
+                  className={inputClass}
+                >
+                  <option value="">Pilih Kelas</option>
+
+                  {classOptions.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.nama}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* PILIH GURU DAN MATA PELAJARAN */}
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">
+                  Guru dan Mata Pelajaran
+                </label>
+
+                <select
+                  required
+                  disabled={
+                    !form.class_id ||
+                    assignmentOptions.length === 0
+                  }
                   value={form.teacher_subject_id}
                   onChange={(event) =>
                     setField("teacher_subject_id", event.target.value)
                   }
-                  className={inputClass}
+                  className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400`}
                 >
-                  <option value="">Pilih Guru / Mapel / Kelas</option>
+                  <option value="">
+                    {!form.class_id
+                      ? "Pilih kelas terlebih dahulu"
+                      : assignmentOptions.length === 0
+                      ? "Belum ada pembagian tugas untuk kelas ini"
+                      : "Pilih Guru / Mata Pelajaran"}
+                  </option>
 
-                  {assignments.map((item) => (
+                  {assignmentOptions.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.nama_guru} - {item.nama_mapel} - {item.nama_kelas}
+                      {item.nama_guru} - {item.nama_mapel}
                     </option>
                   ))}
                 </select>
+
+                {form.class_id &&
+                  assignmentOptions.length === 0 && (
+                    <p className="mt-2 text-xs text-amber-600">
+                      Kelas ini belum memiliki pembagian tugas mengajar.
+                      Tambahkan pembagian tugas terlebih dahulu.
+                    </p>
+                  )}
               </div>
 
               {/* HARI */}
@@ -956,7 +1123,9 @@ export default function JadwalPelajaran() {
                 <select
                   required
                   value={form.hari}
-                  onChange={(event) => setField("hari", event.target.value)}
+                  onChange={(event) =>
+                    setField("hari", event.target.value)
+                  }
                   className={inputClass}
                 >
                   <option value="">Pilih Hari</option>
@@ -1019,7 +1188,12 @@ export default function JadwalPelajaran() {
 
                 <button
                   type="submit"
-                  disabled={saving || assignments.length === 0}
+                  disabled={
+                    saving ||
+                    assignments.length === 0 ||
+                    !form.class_id ||
+                    !form.teacher_subject_id
+                  }
                   className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   {saving
@@ -1035,10 +1209,12 @@ export default function JadwalPelajaran() {
                   Buat pembagian tugas mengajar terlebih dahulu.
                 </p>
               )}
+
             </form>
           </div>
         </div>
       )}
+
     </div>
   );
 }

@@ -1,10 +1,19 @@
+
+import {
+  clearAuthSession,
+  isBrowserSessionActive,
+} from '../utils/authSession'
+
 const API_BASE_URL = 'http://localhost:5000/api'
 
 const apiRequest = async (
   endpoint,
   options = {},
 ) => {
-  const token = localStorage.getItem('token')
+  // Token hanya digunakan jika sesi browser aktif
+  const token = isBrowserSessionActive()
+    ? localStorage.getItem('token')
+    : null
 
   const headers = {
     'Content-Type': 'application/json',
@@ -34,9 +43,9 @@ const apiRequest = async (
     }
   }
 
+  // Jika token tidak valid atau sudah kedaluwarsa
   if (response.status === 401) {
-    localStorage.removeItem('token')
-    localStorage.removeItem('currentUser')
+    clearAuthSession()
 
     window.location.href = '/login'
 
@@ -56,12 +65,14 @@ const apiRequest = async (
   return result
 }
 
+// GET
 export const apiGet = (endpoint) => {
   return apiRequest(endpoint, {
     method: 'GET',
   })
 }
 
+// POST
 export const apiPost = (
   endpoint,
   data,
@@ -72,6 +83,7 @@ export const apiPost = (
   })
 }
 
+// PUT
 export const apiPut = (
   endpoint,
   data,
@@ -82,6 +94,7 @@ export const apiPut = (
   })
 }
 
+// DELETE
 export const apiDelete = (endpoint) => {
   return apiRequest(endpoint, {
     method: 'DELETE',
