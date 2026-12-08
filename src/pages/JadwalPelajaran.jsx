@@ -25,13 +25,12 @@ import { apiGet, apiPost, apiPut, apiDelete } from "../services/api";
 // ========================================
 
 const DAYS = [
+  { value: "sabtu", label: "Sabtu" },
+  { value: "minggu", label: "Minggu" },
   { value: "senin", label: "Senin" },
   { value: "selasa", label: "Selasa" },
   { value: "rabu", label: "Rabu" },
   { value: "kamis", label: "Kamis" },
-  { value: "jumat", label: "Jumat" },
-  { value: "sabtu", label: "Sabtu" },
-  { value: "minggu", label: "Minggu" },
 ];
 
 const emptyForm = {

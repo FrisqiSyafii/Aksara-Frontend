@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -61,9 +62,7 @@ export default function DataSiswa() {
   const [saving, setSaving] = useState(false);
 
   const [showModal, setShowModal] = useState(false);
-
   const [editingStudent, setEditingStudent] = useState(null);
-
   const [form, setForm] = useState(emptyForm);
 
   // ========================================
@@ -71,16 +70,10 @@ export default function DataSiswa() {
   // ========================================
 
   const [faceStudent, setFaceStudent] = useState(null);
-
   const [faceLoading, setFaceLoading] = useState(false);
-
   const [faceBusy, setFaceBusy] = useState(false);
-
   const [cameraActive, setCameraActive] = useState(false);
-
   const [consent, setConsent] = useState(false);
-
-  const [consentReference, setConsentReference] = useState("");
 
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
@@ -105,9 +98,13 @@ export default function DataSiswa() {
       const studentBody = unwrap(studentsResponse);
       const classBody = unwrap(classesResponse);
 
-      setStudents(Array.isArray(studentBody?.data) ? studentBody.data : []);
+      setStudents(
+        Array.isArray(studentBody?.data) ? studentBody.data : []
+      );
 
-      setClasses(Array.isArray(classBody?.data) ? classBody.data : []);
+      setClasses(
+        Array.isArray(classBody?.data) ? classBody.data : []
+      );
     } catch (error) {
       console.error("Load students:", error);
 
@@ -172,7 +169,6 @@ export default function DataSiswa() {
 
     return [...filtered].sort((a, b) => {
       const valueA = sortBy === "kelas" ? a.nama_kelas : a[sortBy];
-
       const valueB = sortBy === "kelas" ? b.nama_kelas : b[sortBy];
 
       const comparison = collator.compare(
@@ -189,7 +185,9 @@ export default function DataSiswa() {
 
   const handleSort = (column) => {
     if (sortBy === column) {
-      setSortDirection((previous) => (previous === "asc" ? "desc" : "asc"));
+      setSortDirection((previous) =>
+        previous === "asc" ? "desc" : "asc"
+      );
     } else {
       setSortBy(column);
       setSortDirection("asc");
@@ -239,10 +237,6 @@ export default function DataSiswa() {
         nis,
         nama,
         kelas_id: Number(form.kelas_id),
-
-        // Kode lama dipertahankan jika ada,
-        // tetapi siswa baru tidak wajib QR.
-        // qr_code: editingStudent?.qr_code || null,
       };
 
       if (editingStudent) {
@@ -340,13 +334,16 @@ export default function DataSiswa() {
     }
   };
 
+  // ========================================
+  // TUTUP MODAL WAJAH
+  // ========================================
+
   const closeFaceModal = () => {
     if (faceBusy) return;
 
     stopCamera();
     setFaceStudent(null);
     setConsent(false);
-    setConsentReference("");
   };
 
   // ========================================
@@ -365,8 +362,7 @@ export default function DataSiswa() {
 
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error(
-          "Gunakan browser melalui localhost " +
-          "atau HTTPS untuk mengakses kamera."
+          "Gunakan browser melalui localhost atau HTTPS untuk mengakses kamera."
         );
       }
 
@@ -379,11 +375,8 @@ export default function DataSiswa() {
         },
       });
 
-      // Mencegah kamera aktif lagi setelah
-      // modal ditutup atau komponen dilepas.
       if (!mountedRef.current || requestId !== requestRef.current) {
         stream.getTracks().forEach((track) => track.stop());
-
         return;
       }
 
@@ -433,7 +426,6 @@ export default function DataSiswa() {
     const scale = Math.min(1, 960 / video.videoWidth);
 
     canvas.width = Math.round(video.videoWidth * scale);
-
     canvas.height = Math.round(video.videoHeight * scale);
 
     const context = canvas.getContext("2d");
@@ -456,15 +448,13 @@ export default function DataSiswa() {
       return;
     }
 
-    if (!consent || !consentReference.trim()) {
+    if (!consent) {
       return Swal.fire({
         icon: "warning",
-        title: "Dokumen Izin Diperlukan",
+        title: "Persetujuan Diperlukan",
         text:
-          "Pastikan sekolah memiliki dasar " +
-          "pemrosesan yang sah dan izin " +
-          "orang tua/wali bila diperlukan. " +
-          "Isikan referensi dokumen izin.",
+          "Pastikan dasar pemrosesan data biometrik, prosedur persetujuan, " +
+          "dan perlindungan data siswa telah dipenuhi.",
       });
     }
 
@@ -475,31 +465,30 @@ export default function DataSiswa() {
 
       const response = await apiPost(
         `/face/students/${faceStudent.id}/enroll`,
-        {
-          image,
-          consent_reference: consentReference.trim(),
-        }
+        { image }
       );
 
       const body = unwrap(response);
 
-      if (body?.success !== true || body?.data?.wajah_terdaftar !== true) {
+      if (
+        body?.success !== true ||
+        body?.data?.wajah_terdaftar !== true
+      ) {
         throw new Error(
-          body?.message || "Pendaftaran wajah belum " + "dikonfirmasi server."
+          body?.message || "Pendaftaran wajah belum dikonfirmasi server."
         );
       }
 
       stopCamera();
       setFaceStudent(null);
       setConsent(false);
-      setConsentReference("");
 
       await loadData();
 
       Swal.fire({
         icon: "success",
         title: "Wajah Terdaftar",
-        text: "Server telah mengonfirmasi " + "profil biometrik tersimpan.",
+        text: "Server telah mengonfirmasi profil biometrik tersimpan.",
       });
     } catch (error) {
       Swal.fire({
@@ -507,9 +496,7 @@ export default function DataSiswa() {
         title: "Pendaftaran Wajah Gagal",
         text: messageOf(
           error,
-          "Layanan pengenalan wajah " +
-          "belum tersedia atau tidak " +
-          "dapat memproses gambar."
+          "Layanan pengenalan wajah belum tersedia atau tidak dapat memproses gambar."
         ),
       });
     } finally {
@@ -541,12 +528,11 @@ export default function DataSiswa() {
       setLoading(true);
 
       const response = await apiDelete(`/face/students/${student.id}`);
-
       const body = unwrap(response);
 
       if (body?.success !== true) {
         throw new Error(
-          "Server tidak mengonfirmasi " + "penghapusan data wajah."
+          "Server tidak mengonfirmasi penghapusan data wajah."
         );
       }
 
@@ -722,10 +708,11 @@ export default function DataSiswa() {
 
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${registered
+                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                            registered
                               ? "bg-green-100 text-green-700"
                               : "bg-amber-100 text-amber-700"
-                            }`}
+                          }`}
                         >
                           {registered ? (
                             <ShieldCheck size={14} />
@@ -745,7 +732,6 @@ export default function DataSiswa() {
                             onClick={() => {
                               setFaceStudent(student);
                               setConsent(false);
-                              setConsentReference("");
                             }}
                             className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-100"
                           >
@@ -822,7 +808,10 @@ export default function DataSiswa() {
                 </p>
               </div>
 
-              <button type="button" onClick={() => setShowModal(false)}>
+              <button
+                type="button"
+                onClick={() => setShowModal(false)}
+              >
                 <X size={20} />
               </button>
             </div>
@@ -888,11 +877,6 @@ export default function DataSiswa() {
                   ))}
                 </select>
               </div>
-
-              <p className="rounded-xl bg-blue-50 p-3 text-xs text-blue-700">
-                QR Code tidak lagi wajib. Pendaftaran wajah dilakukan setelah
-                siswa berhasil disimpan.
-              </p>
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
@@ -964,8 +948,6 @@ export default function DataSiswa() {
                       className="absolute inset-0 h-full w-full object-cover"
                     />
 
-                    {/* Bingkai panduan visual,
-                        bukan hasil deteksi ML */}
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <div className="h-[72%] w-[45%] rounded-[45%] border-2 border-dashed border-blue-400" />
                     </div>
@@ -977,7 +959,6 @@ export default function DataSiswa() {
                 ) : (
                   <div className="text-center text-slate-300">
                     <CameraOff size={42} className="mx-auto mb-3" />
-
                     <p>Kamera belum aktif</p>
                   </div>
                 )}
@@ -985,8 +966,9 @@ export default function DataSiswa() {
                 {faceBusy && (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/70 text-white">
                     <Loader2 className="animate-spin" size={34} />
-
-                    <p className="mt-3 text-sm">Memproses pendaftaran...</p>
+                    <p className="mt-3 text-sm">
+                      Memproses pendaftaran...
+                    </p>
                   </div>
                 )}
               </div>
@@ -995,12 +977,14 @@ export default function DataSiswa() {
 
               {/* PERLINDUNGAN DATA */}
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-                Data wajah adalah data biometrik sensitif. Pastikan ada dasar
-                pemrosesan yang sah, pemberitahuan privasi, izin orang tua/wali
-                bila diperlukan, dan alternatif absensi nonbiometrik. Jangan
-                mendaftarkan wajah tanpa prosedur tersebut.
+                Data wajah merupakan data biometrik sensitif. Pastikan sekolah
+                memiliki dasar pemrosesan yang sah, memberikan pemberitahuan
+                privasi, memenuhi prosedur persetujuan orang tua/wali bila
+                diperlukan, serta menyediakan alternatif absensi nonbiometrik.
+                Jangan mendaftarkan wajah tanpa memenuhi prosedur tersebut.
               </div>
 
+              {/* CHECKBOX PERLINDUNGAN DATA */}
               <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
@@ -1010,8 +994,8 @@ export default function DataSiswa() {
                 />
 
                 <span>
-                  Saya memastikan prosedur izin dan perlindungan data biometrik
-                  telah dipenuhi untuk siswa ini.
+                  Saya memastikan dasar pemrosesan data biometrik, prosedur
+                  persetujuan, dan perlindungan data siswa telah dipenuhi.
                 </span>
               </label>
 
@@ -1036,13 +1020,20 @@ export default function DataSiswa() {
                     <button
                       type="button"
                       onClick={enrollFace}
-                      disabled={
-                        faceBusy || !consent || !consentReference.trim()
-                      }
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                      disabled={!cameraActive || faceBusy || !consent}
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <ScanFace size={17} />
-                      Daftarkan Wajah
+                      {faceBusy ? (
+                        <>
+                          <Loader2 size={17} className="animate-spin" />
+                          Memproses...
+                        </>
+                      ) : (
+                        <>
+                          <ScanFace size={17} />
+                          Daftarkan Wajah
+                        </>
+                      )}
                     </button>
 
                     <button
@@ -1066,13 +1057,6 @@ export default function DataSiswa() {
                   Batal
                 </button>
               </div>
-
-              <p className="text-xs text-gray-500">
-                Pendaftaran baru dinyatakan berhasil jika backend benar-benar
-                memverifikasi dan menyimpan embedding wajah. Fitur ini
-                memerlukan endpoint POST /face/students/:id/enroll yang belum
-                diimplementasikan.
-              </p>
             </div>
           </div>
         </div>
