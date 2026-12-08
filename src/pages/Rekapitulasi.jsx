@@ -829,12 +829,9 @@ function Rekapitulasi() {
         <div className="print-report-title">
           <h3>REKAPITULASI ABSENSI HARIAN</h3>
           <p>
-            Tanggal:{" "}
-            {formatDate(
-              printedDocument?.period_start?.slice?.(0, 10) || tanggal
-            )}
+            Tanggal: {formatDate(tanggal)}
             {" | "}
-            Kelas: {printedDocument?.class_name || selectedClassName}
+            Kelas: {selectedClassName}
           </p>
         </div>
         {/* TABEL REKAP */}
